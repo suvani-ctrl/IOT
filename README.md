@@ -1,8 +1,5 @@
 # Local IoT Telemetry Platform & SDET Practice Framework
 
-A beginner-friendly, ThingsBoard-inspired IoT telemetry platform built with **FastAPI**, **MongoDB** (metadata), **TimescaleDB/PostgreSQL** (time-series), **pytest**, and **Playwright**.
-
-Every ingestion, validation, normalization, quarantine, and lag rule is written in plain procedural Python with thorough inline comments so you can trace every failure path and write tests directly from the source code.
 
 ## Quick Start
 
