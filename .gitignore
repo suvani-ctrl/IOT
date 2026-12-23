@@ -20,6 +20,7 @@ venv/
 env/
 
 # Test artifacts & Playwright traces
+tests/
 test-results/
 playwright-report/
 .coverage
