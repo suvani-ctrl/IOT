@@ -1,0 +1,71 @@
+services:
+  mongo:
+    image: mongo:7.0
+    container_name: iot-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  timescaledb:
+    image: timescale/timescaledb:latest-pg16
+    container_name: iot-timescaledb
+    environment:
+      POSTGRES_USER: iot_user
+      POSTGRES_PASSWORD: iot_local_pass
+      POSTGRES_DB: iot_telemetry
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescale_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iot_user -d iot_telemetry"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  app:
+    build: .
+    container_name: iot-telemetry-app
+    depends_on:
+      mongo:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
+    environment:
+      STORAGE_MODE: real
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB_NAME: iot_metadata
+      TIMESCALE_DSN: postgresql://iot_user:iot_local_pass@timescaledb:5432/iot_telemetry
+      CONSUMER_DRAIN_DELAY_MS: "0"
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  seed:
+    build: .
+    container_name: iot-seed
+    depends_on:
+      mongo:
+        condition: service_healthy
+      timescaledb:
+        condition: service_healthy
+    environment:
+      STORAGE_MODE: real
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB_NAME: iot_metadata
+      TIMESCALE_DSN: postgresql://iot_user:iot_local_pass@timescaledb:5432/iot_telemetry
+    command: ["python", "-m", "scripts.seed"]
+    restart: "no"
+
+volumes:
+  mongo_data:
+  timescale_data:

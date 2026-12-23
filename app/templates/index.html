@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EcoTelemetry™ — Industrial Energy &amp; Asset Operations</title>
+  <style>
+    :root {
+      --green: #3dcd58;
+      --green-dark: #2ea845;
+      --green-tint: #ecfdf3;
+      --navy: #0a141b;
+      --sidebar: #0e1a22;
+      --sidebar-hover: #172733;
+      --bg: #f3f6f4;
+      --surface: #ffffff;
+      --border: #dde5e1;
+      --text: #0f172a;
+      --muted: #5c6b73;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --blue: #2563eb;
+      --blue-bg: #eff6ff;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(10, 20, 27, 0.06), 0 1px 2px rgba(10, 20, 27, 0.04);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .app-layout {
+      display: grid;
+      grid-template-columns: 256px 1fr;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--sidebar);
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid #1c2e3b;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sidebar-brand {
+      padding: 20px 20px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      background: var(--green);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; color: #fff; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--green); margin-top: 2px; }
+    .nav-section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #64748b;
+      padding: 18px 20px 8px;
+      font-weight: 700;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 3px; padding: 0 12px; }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .nav-item:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-item.active {
+      background: rgba(61, 205, 88, 0.15);
+      color: #fff;
+      box-shadow: inset 3px 0 0 var(--green);
+      font-weight: 600;
+    }
+    .nav-badge {
+      margin-left: auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(220, 38, 38, 0.25);
+      color: #fca5a5;
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      padding: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(0, 0, 0, 0.18);
+    }
+    .user-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--green), #0f766e);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .user-name { font-size: 13.5px; font-weight: 700; color: #fff; }
+    .user-role { font-size: 11px; color: #94a3b8; }
+    .logout-btn {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .logout-btn:hover { background: rgba(220, 38, 38, 0.18); border-color: rgba(248, 113, 113, 0.5); color: #fecaca; }
+
+    /* Main Area */
+    .main-shell { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 66px;
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-left h1 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .topbar-left p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select, input, textarea {
+      font-family: inherit;
+      font-size: 13px;
+      padding: 7px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+    select:focus, input:focus, textarea:focus {
+      border-color: var(--green-dark);
+      box-shadow: 0 0 0 2px rgba(61, 205, 88, 0.16);
+    }
+    .btn {
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.12s ease;
+    }
+    .btn-primary { background: var(--green); color: #052e16; }
+    .btn-primary:hover { background: var(--green-dark); color: #fff; }
+    .btn-secondary { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-secondary:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: #fecaca; }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .content { padding: 24px 28px 48px; max-width: 1440px; width: 100%; }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Banners & Badges */
+    .error-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 11px 16px;
+      border-radius: 8px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--navy);
+      color: #fff;
+      padding: 11px 16px;
+      border-radius: 8px;
+      border-left: 4px solid var(--green);
+      font-size: 13px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      display: none;
+      z-index: 200;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-paused { background: var(--warn-bg); color: #92400e; }
+    .badge-err { background: #fee2e2; color: var(--danger); }
+    .badge-info { background: var(--blue-bg); color: var(--blue); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; display: inline-block; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--green);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card.warn { border-top-color: var(--warn); }
+    .kpi-card.danger { border-top-color: var(--danger); }
+    .kpi-card.blue { border-top-color: var(--blue); }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 700; }
+    .kpi-value { font-size: 26px; font-weight: 700; margin: 6px 0 3px; letter-spacing: -0.02em; }
+    .kpi-foot { font-size: 12px; color: var(--muted); }
+
+    /* Cards & Layout */
+    .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .grid-equal { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 15px; font-weight: 700; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+
+    /* Site Cards */
+    .sites-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .site-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .site-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .site-name { font-size: 16px; font-weight: 700; }
+    .site-loc { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .site-stats { display: flex; gap: 18px; padding-top: 8px; border-top: 1px solid #eef2f0; font-size: 12.5px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #edf2ef; vertical-align: middle; }
+    th {
+      background: #f8faf9;
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 700;
+    }
+    tbody tr:hover { background: #f8fbf9; }
+    code {
+      background: #f1f5f9;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: "Cascadia Code", Consolas, monospace;
+      white-space: nowrap;
+    }
+    .muted { color: var(--muted); }
+
+    /* Charts */
+    .chart-box {
+      width: 100%;
+      height: 220px;
+      position: relative;
+    }
+    .chart-box svg { width: 100%; height: 100%; display: block; }
+    .chart-empty {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 13px;
+      background: #f8faf9;
+      border-radius: 8px;
+    }
+
+    /* Metric Pills Grid inside Live Telemetry */
+    .metric-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metric-tile {
+      background: #f8fbf9;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--green);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .metric-tile-label { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .metric-tile-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .metric-tile-time { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    /* Toolbar */
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill-tab {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .pill-tab.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    /* Lag Metrics Row */
+    .lag-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+    .lag-stat-box { background: #f8faf9; border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+    .lag-stat-box span { display: block; font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+    .lag-stat-box strong { font-size: 22px; margin-top: 4px; display: block; }
+
+    /* Modal / Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 27, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 150;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 500px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.3);
+      border-top: 4px solid var(--green);
+    }
+    .modal h3 { margin: 0 0 14px; font-size: 18px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    .form-field label { font-size: 11.5px; font-weight: 700; color: #334155; text-transform: uppercase; }
+    .form-field.full { grid-column: 1 / -1; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .grid-equal { grid-template-columns: 1fr; }
+      .lag-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 820px) {
+      .app-layout { grid-template-columns: 1fr; }
+      .sidebar { height: auto; position: relative; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" fill="#052e16" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">EcoTelemetry™</div>
+          <div class="brand-sub">Energy &amp; IoT Suite</div>
+        </div>
+      </div>
+
+      <div class="nav-section-label">Operations</div>
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="overview" onclick="switchView('overview')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          Overview
+        </button>
+        <button class="nav-item" data-view="assets" onclick="switchView('assets')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          Connected Assets
+        </button>
+        <button class="nav-item" data-view="telemetry" onclick="switchView('telemetry')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Live Telemetry
+        </button>
+        <button class="nav-item" data-view="quarantine" onclick="switchView('quarantine')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+          Stream &amp; Quarantine
+          <span class="nav-badge" id="nav-q-badge">0</span>
+        </button>
+      </nav>
+
+      <div class="nav-section-label">Administration</div>
+      <nav class="nav-list">
+        <button class="nav-item" data-view="access" onclick="switchView('access')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          Access &amp; API Docs
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-card">
+          <div class="avatar" id="user-avatar">S</div>
+          <div>
+            <div class="user-name" id="user-display-name" data-testid="login-status">Loading...</div>
+            <div class="user-role" id="user-role-label">Authenticated Session</div>
+          </div>
+        </div>
+        <button class="logout-btn" data-testid="logout-btn" onclick="logoutUser()">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Shell -->
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title">Executive Operations Overview</h1>
+          <p id="page-subtitle">Real-time multi-site energy, thermal, and pipeline health across all connected assets</p>
+        </div>
+        <div class="topbar-actions">
+          <select id="site-selector" data-testid="site-selector" onchange="onSiteChange()">
+            <option value="all">All Sites</option>
+          </select>
+          <span id="header-stream-badge" class="badge badge-ok"><span class="dot"></span> STREAM RUNNING</span>
+          <button class="btn btn-secondary btn-sm" onclick="refreshAll()">Refresh Data</button>
+          <button class="btn btn-primary btn-sm" onclick="openAddDeviceModal()">+ Register Asset</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div id="error-banner" data-testid="error-banner" class="error-banner"></div>
+
+        <!-- ======================= VIEW 1: OVERVIEW ======================= -->
+        <section id="view-overview" class="view active">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Active Assets</div>
+              <div class="kpi-value" id="kpi-devices">0</div>
+              <div class="kpi-foot" id="kpi-sites-foot">Across 0 sites</div>
+            </div>
+            <div class="kpi-card blue">
+              <div class="kpi-label">Avg Grid Voltage</div>
+              <div class="kpi-value" id="kpi-voltage">—</div>
+              <div class="kpi-foot">Normalized to Volts (V)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Total Active Load</div>
+              <div class="kpi-value" id="kpi-power">—</div>
+              <div class="kpi-foot">Combined kW demand</div>
+            </div>
+            <div class="kpi-card warn">
+              <div class="kpi-label">Consumer Lag</div>
+              <div class="kpi-value" id="kpi-lag">0</div>
+              <div class="kpi-foot">Pending queue offsets</div>
+            </div>
+            <div class="kpi-card danger">
+              <div class="kpi-label">Quarantined Events</div>
+              <div class="kpi-value" id="kpi-quarantine">0</div>
+              <div class="kpi-foot">Isolated poison pills</div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Main Switchgear Voltage Profile (PWR-1)</h2>
+                  <div class="card-sub">Normalized V readings (kV inputs converted automatically)</div>
+                </div>
+                <span class="badge badge-ok">LIVE</span>
+              </div>
+              <div class="chart-box" id="chart-overview-voltage"></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Warehouse Thermal Trend (TEMP-001)</h2>
+                  <div class="card-sub">Normalized °C readings (°F inputs converted automatically)</div>
+                </div>
+                <span class="badge badge-info">°C</span>
+              </div>
+              <div class="chart-box" id="chart-overview-temp"></div>
+            </div>
+          </div>
+
+          <div class="sites-grid" id="sites-grid"></div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Recent Quarantine Alerts</h2>
+                <div class="card-sub">Rejected payloads preserved with correlation IDs without crashing the worker</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="switchView('quarantine')">Open Full Console</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>ID</th><th>Device</th><th>Reason</th><th>Detail</th><th>Correlation ID</th></tr>
+                </thead>
+                <tbody id="overview-q-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= VIEW 2: ASSETS ======================= -->
+        <section id="view-assets" class="view" data-testid="devices-section">
+          <div class="card">
+            <div class="card-header">
+              <div class="toolbar">
+                <input id="asset-search" type="search" placeholder="Search asset ID, name, zone..." oninput="renderAssetsTable()" style="min-width:240px;" />
+                <span class="muted" id="device-count" data-testid="device-count">0 devices</span>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openAddDeviceModal()">+ Register Asset</button>
+            </div>
+            <div class="table-wrap">
+              <table data-testid="devices-table">
+                <thead>
+                  <tr>
+                    <th>Asset ID</th>
+                    <th>Name &amp; Zone</th>
+                    <th>Site</th>
+                    <th>Profile</th>
+                    <th>Unit</th>
+                    <th>Mode</th>
+                    <th>Latest Reading</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="devices-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= VIEW 3: TELEMETRY ======================= -->
+        <section id="view-telemetry" class="view" data-testid="telemetry-panel">
+          <div class="card">
+            <div class="card-header">
+              <div class="toolbar">
+                <label class="muted" for="telemetry-device-select"><strong>Asset:</strong></label>
+                <select id="telemetry-device-select" onchange="selectDevice(this.value)"></select>
+                <span class="badge badge-info" id="selected-device-id" data-testid="selected-device-id">None</span>
+              </div>
+              <div class="toolbar">
+                <div class="pill-tabs" id="metric-tabs"></div>
+                <button class="btn btn-secondary btn-sm" data-testid="refresh-telemetry-btn" onclick="refreshTelemetry()">Refresh</button>
+              </div>
+            </div>
+
+            <div class="metric-cards" id="latest-metric-cards"></div>
+
+            <div class="card-sub" style="margin-bottom:8px;"><strong>Time-Series Trend</strong> — hover points for exact UTC timestamp &amp; normalized value</div>
+            <div class="chart-box" id="chart-asset-trend" style="height:240px;"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Recent Time-Series History</h2>
+                <span class="card-sub" id="history-count-label">0 rows</span>
+              </div>
+              <div class="table-wrap" style="max-height:360px; overflow-y:auto;">
+                <table data-testid="history-telemetry-table">
+                  <thead>
+                    <tr><th>Metric</th><th>Value</th><th>Event Time (UTC)</th><th>Correlation ID</th></tr>
+                  </thead>
+                  <tbody id="history-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Telemetry Simulator</h2>
+                  <div class="card-sub">Inject live readings or poison pills into the selected asset</div>
+                </div>
+              </div>
+              <div class="form-grid">
+                <div class="form-field">
+                  <label>Metric</label>
+                  <select id="sim-metric">
+                    <option value="voltage">voltage</option>
+                    <option value="temperature">temperature</option>
+                    <option value="power">power</option>
+                    <option value="current">current</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Unit</label>
+                  <select id="sim-unit">
+                    <option value="V">V</option>
+                    <option value="kV">kV</option>
+                    <option value="mV">mV</option>
+                    <option value="C">C</option>
+                    <option value="F">F</option>
+                    <option value="kW">kW</option>
+                    <option value="W">W</option>
+                    <option value="A">A</option>
+                    <option value="mA">mA</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label>Value</label>
+                  <input id="sim-value" type="text" value="0.24" />
+                </div>
+                <div class="form-field">
+                  <label>Correlation ID (optional)</label>
+                  <input id="sim-cid" type="text" placeholder="ui-sim-001" />
+                </div>
+              </div>
+              <div class="toolbar" style="margin-top:8px;">
+                <button class="btn btn-primary btn-sm" onclick="sendSimulatedReading()">Send Reading</button>
+                <button class="btn btn-secondary btn-sm" onclick="presetSim('voltage', 'kV', '0.24')">Preset: 0.24 kV</button>
+                <button class="btn btn-secondary btn-sm" onclick="presetSim('temperature', 'F', '77')">Preset: 77 °F</button>
+                <button class="btn btn-danger btn-sm" onclick="presetSim('voltage', 'V', '-45')">Preset: -45 V Pill</button>
+              </div>
+              <pre id="sim-result" style="margin-top:14px; background:#0e1a22; color:#86efac; padding:12px; border-radius:8px; font-size:12px; overflow:auto; min-height:92px;">Simulator output will appear here.</pre>
+
+              <!-- Hidden semantic latest table kept synced for clean inspection/POM compatibility -->
+              <table data-testid="latest-telemetry-table" style="margin-top:12px;">
+                <thead><tr><th>Metric</th><th>Value</th><th>Unit</th><th>Event Time (UTC)</th></tr></thead>
+                <tbody id="latest-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= VIEW 4: QUARANTINE & LAG ======================= -->
+        <section id="view-quarantine" class="view" data-testid="admin-section">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Stream Consumer Engine</h2>
+                <div class="card-sub">Pause to simulate queue backlog (E2E-08), then resume to drain offsets in FIFO order</div>
+              </div>
+              <span id="consumer-status-badge" data-testid="consumer-status-badge" class="badge badge-ok">RUNNING</span>
+            </div>
+            <div class="lag-stats">
+              <div class="lag-stat-box"><span>Current Lag</span><strong id="lag-value" data-testid="lag-value">0</strong></div>
+              <div class="lag-stat-box"><span>Latest Offset</span><strong id="latest-offset" data-testid="latest-offset">0</strong></div>
+              <div class="lag-stat-box"><span>Committed Offset</span><strong id="committed-offset" data-testid="committed-offset">0</strong></div>
+              <div class="lag-stat-box"><span>Draining Active</span><strong id="draining-value">No</strong></div>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-secondary" data-testid="pause-consumer-btn" onclick="pauseConsumer()">Pause Consumer</button>
+              <button class="btn btn-primary" data-testid="resume-consumer-btn" onclick="resumeConsumer()">Resume Consumer</button>
+              <button class="btn btn-secondary" data-testid="refresh-admin-btn" onclick="refreshAdmin()">Refresh Status</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="toolbar">
+                <h2 class="card-title">Quarantine Event Console</h2>
+                <select id="q-reason-filter" onchange="renderQuarantineTable()">
+                  <option value="all">All Reasons</option>
+                  <option value="NEGATIVE_VOLTAGE">NEGATIVE_VOLTAGE</option>
+                  <option value="BOOLEAN_VALUE">BOOLEAN_VALUE</option>
+                  <option value="INVALID_JSON">INVALID_JSON</option>
+                  <option value="UNKNOWN_DEVICE">UNKNOWN_DEVICE</option>
+                  <option value="IDEMPOTENCY_CONFLICT">IDEMPOTENCY_CONFLICT</option>
+                  <option value="NAN_OR_INF_JSON">NAN_OR_INF_JSON</option>
+                  <option value="MISSING_FIELDS">MISSING_FIELDS</option>
+                </select>
+                <input id="q-search" type="search" placeholder="Search device or correlation ID..." oninput="renderQuarantineTable()" />
+              </div>
+              <span class="muted" id="q-count-label">0 events</span>
+            </div>
+            <div class="table-wrap">
+              <table data-testid="quarantine-table">
+                <thead>
+                  <tr><th>ID</th><th>Device</th><th>Site</th><th>Reason</th><th>Detail</th><th>Correlation ID</th><th>Timestamp</th></tr>
+                </thead>
+                <tbody id="quarantine-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= VIEW 5: ACCESS & DOCS ======================= -->
+        <section id="view-access" class="view">
+          <div class="grid-equal">
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:14px;">Authenticated Operator Session</h2>
+              <table>
+                <tbody>
+                  <tr><th style="width:160px;">Display Name</th><td id="acct-name">—</td></tr>
+                  <tr><th>Username</th><td id="acct-username">—</td></tr>
+                  <tr><th>Role</th><td id="acct-role">—</td></tr>
+                  <tr><th>Email</th><td id="acct-email">—</td></tr>
+                  <tr><th>Session Expires</th><td id="acct-expires">—</td></tr>
+                </tbody>
+              </table>
+              <div class="toolbar" style="margin-top:16px;">
+                <a class="btn btn-primary btn-sm" href="/docs" target="_blank" style="text-decoration:none;">Open Swagger API Docs</a>
+                <button class="btn btn-danger btn-sm" onclick="logoutUser()">Revoke Session &amp; Sign Out</button>
+              </div>
+            </div>
+            <div class="card">
+              <h2 class="card-title" style="margin-bottom:10px;">Security Architecture Summary</h2>
+              <p class="muted" style="font-size:13px; line-height:1.65;">
+                This dashboard HTML and every data endpoint (<code>/api/devices</code>, <code>/api/admin/*</code>, <code>/api/quarantine</code>, <code>/admin/*</code>) are strictly protected by server-side session verification using an <strong>HttpOnly, SameSite=Lax</strong> cookie backed by MongoDB/memory session storage.
+              </p>
+              <p class="muted" style="font-size:13px; line-height:1.65;">
+                Tenant API keys remain strictly isolated (cross-tenant access returns <code>404</code>), while device ingestion authenticates directly via per-device tokens at <code>POST /api/v1/{device_token}/telemetry</code>.
+              </p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Device Ingestion Access Tokens</h2>
+                <div class="card-sub">Used in <code>POST /api/v1/{device_token}/telemetry</code> by edge gateways and meters</div>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Device ID</th><th>Site</th><th>Profile</th><th>Access Token</th><th>Actions</th></tr></thead>
+                <tbody id="tokens-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Register Asset Modal -->
+  <div id="add-device-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3>Register Connected Asset</h3>
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Device ID</label>
+          <input id="new-dev-id" placeholder="e.g. MTR-004" />
+        </div>
+        <div class="form-field">
+          <label>Display Name</label>
+          <input id="new-dev-name" placeholder="e.g. Boiler Panel Meter" />
+        </div>
+        <div class="form-field">
+          <label>Site / Tenant</label>
+          <select id="new-dev-tenant">
+            <option value="tenant-a">Main Manufacturing Plant</option>
+            <option value="tenant-b">Cold Storage &amp; Solar Annex</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Profile</label>
+          <select id="new-dev-profile">
+            <option value="power-meter">power-meter</option>
+            <option value="temperature-sensor">temperature-sensor</option>
+            <option value="solar-inverter">solar-inverter</option>
+            <option value="hvac-controller">hvac-controller</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Default Unit</label>
+          <select id="new-dev-unit">
+            <option value="V">V</option>
+            <option value="C">C</option>
+            <option value="kW">kW</option>
+            <option value="A">A</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Access Token</label>
+          <input id="new-dev-token" placeholder="e.g. tok-mtr-004-local" />
+        </div>
+        <div class="form-field full">
+          <label>Zone / Location</label>
+          <input id="new-dev-zone" placeholder="e.g. Boiler Room West" />
+        </div>
+        <div class="form-field full">
+          <label style="display:flex; align-items:center; gap:8px; text-transform:none; font-size:13px;">
+            <input id="new-dev-bi" type="checkbox" style="width:auto;" />
+            Allow bidirectional negative voltage (solar inverters / batteries)
+          </label>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-secondary" onclick="closeAddDeviceModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="submitNewDevice()">Create Asset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Asset Attributes Modal -->
+  <div id="attrs-modal" class="modal-backdrop">
+    <div class="modal">
+      <h3 id="attrs-modal-title">Asset Metadata</h3>
+      <div id="attrs-modal-body" style="font-size:13px;"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" onclick="document.getElementById('attrs-modal').classList.remove('open')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const state = {
+      user: null,
+      overview: null,
+      devices: [],
+      sites: [],
+      quarantine: [],
+      selectedSite: "all",
+      selectedDeviceId: null,
+      selectedMetric: null,
+      revealedTokens: {},
+      viewMeta: {
+        overview: ["Executive Operations Overview", "Real-time multi-site energy, thermal, and pipeline health across all connected assets"],
+        assets: ["Connected Assets", "Browse, search, register, and inspect shared/client attributes for all IoT devices"],
+        telemetry: ["Live Telemetry & Simulator", "Normalized time-series trends, historical audit log, and interactive test injector"],
+        quarantine: ["Stream Consumer & Quarantine Console", "Lag monitoring, pause/resume offset recovery, and poison-pill forensics"],
+        access: ["Access Control & API Docs", "Authenticated session details, device ingestion tokens, and Swagger documentation"]
+      }
+    };
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => (
+        { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+      ));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function showError(msg) {
+      const el = document.getElementById("error-banner");
+      if (!msg) {
+        el.style.display = "none";
+        el.textContent = "";
+      } else {
+        el.style.display = "block";
+        el.textContent = msg;
+      }
+    }
+
+    async function apiFetch(url, options = {}) {
+      const res = await fetch(url, { credentials: "same-origin", ...options });
+      if (res.status === 401) {
+        window.location.href = "/login";
+        throw new Error("Unauthorized");
+      }
+      return res;
+    }
+
+    function switchView(view) {
+      document.querySelectorAll(".view").forEach(el => el.classList.remove("active"));
+      document.getElementById(`view-${view}`).classList.add("active");
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === view);
+      });
+      const meta = state.viewMeta[view] || ["EcoTelemetry™", ""];
+      document.getElementById("page-title").textContent = meta[0];
+      document.getElementById("page-subtitle").textContent = meta[1];
+      if (view === "telemetry" && state.selectedDeviceId) {
+        refreshTelemetry();
+      } else if (view === "quarantine") {
+        refreshAdmin();
+      } else if (view === "access") {
+        renderAccessView();
+      }
+    }
+
+    function onSiteChange() {
+      state.selectedSite = document.getElementById("site-selector").value;
+      refreshAll();
+    }
+
+    function renderLineChart(containerId, points, color, unit) {
+      const box = document.getElementById(containerId);
+      if (!points || points.length < 2) {
+        box.innerHTML = `<div class="chart-empty">Not enough readings yet to render a trend curve.</div>`;
+        return;
+      }
+      const ordered = [...points].reverse();
+      const vals = ordered.map(p => Number(p.value));
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
+      const span = (max - min) || 1;
+      const padMin = min - span * 0.12;
+      const padMax = max + span * 0.12;
+      const W = 720, H = 220, P = { l: 48, r: 18, t: 18, b: 30 };
+      const plotW = W - P.l - P.r;
+      const plotH = H - P.t - P.b;
+      const xAt = (i) => P.l + (i / (ordered.length - 1)) * plotW;
+      const yAt = (v) => P.t + (1 - (v - padMin) / (padMax - padMin)) * plotH;
+
+      const linePath = ordered.map((p, i) => `${i === 0 ? "M" : "L"}${xAt(i).toFixed(1)},${yAt(p.value).toFixed(1)}`).join(" ");
+      const areaPath = `${linePath} L${xAt(ordered.length - 1).toFixed(1)},${(H - P.b).toFixed(1)} L${P.l},${(H - P.b).toFixed(1)} Z`;
+
+      const yTicks = [0, 0.5, 1].map(t => {
+        const val = padMin + t * (padMax - padMin);
+        const y = yAt(val).toFixed(1);
+        return `
+          <line x1="${P.l}" y1="${y}" x2="${W - P.r}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3 3" />
+          <text x="${P.l - 8}" y="${Number(y) + 4}" text-anchor="end" fill="#64748b" font-size="11">${val.toFixed(1)}</text>
+        `;
+      }).join("");
+
+      const firstTime = (ordered[0].event_time || "").slice(11, 16);
+      const midTime = (ordered[Math.floor(ordered.length / 2)].event_time || "").slice(11, 16);
+      const lastTime = (ordered[ordered.length - 1].event_time || "").slice(11, 16);
+
+      const dots = ordered.map((p, i) => {
+        const cx = xAt(i).toFixed(1);
+        const cy = yAt(p.value).toFixed(1);
+        const ts = (p.event_time || "").replace("T", " ").replace("Z", " UTC");
+        return `<circle cx="${cx}" cy="${cy}" r="3.6" fill="#fff" stroke="${color}" stroke-width="2"><title>${escapeHtml(p.value)} ${escapeHtml(unit)} @ ${escapeHtml(ts)}</title></circle>`;
+      }).join("");
+
+      const gradId = `grad-${containerId}`;
+      box.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${color}" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="${color}" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          ${yTicks}
+          <path d="${areaPath}" fill="url(#${gradId})" />
+          <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" />
+          ${dots}
+          <text x="${P.l}" y="${H - 8}" fill="#64748b" font-size="11">${firstTime}Z</text>
+          <text x="${W / 2}" y="${H - 8}" text-anchor="middle" fill="#64748b" font-size="11">${midTime}Z</text>
+          <text x="${W - P.r}" y="${H - 8}" text-anchor="end" fill="#64748b" font-size="11">${lastTime}Z</text>
+        </svg>
+      `;
+    }
+
+    function siteNameFor(tenantId) {
+      const s = state.sites.find(item => item.tenant_id === tenantId);
+      return s ? s.name : (tenantId || "Unassigned");
+    }
+
+    async function loadUser() {
+      const res = await apiFetch("/api/auth/me");
+      state.user = await res.json();
+      const display = state.user.display_name || state.user.username || "Operator";
+      document.getElementById("user-display-name").textContent = display;
+      document.getElementById("user-role-label").textContent = `${state.user.role.toUpperCase()} • ${state.user.username}`;
+      document.getElementById("user-avatar").textContent = display.charAt(0).toUpperCase();
+      renderAccessView();
+    }
+
+    async function refreshAll() {
+      showError("");
+      try {
+        const qs = state.selectedSite !== "all" ? `?tenant_id=${encodeURIComponent(state.selectedSite)}` : "";
+        const [ovRes, qRes] = await Promise.all([
+          apiFetch(`/api/admin/overview${qs}`),
+          apiFetch(`/api/quarantine?limit=50${state.selectedSite !== "all" ? `&tenant_id=${encodeURIComponent(state.selectedSite)}` : ""}`)
+        ]);
+        const ov = await ovRes.json();
+        const qData = await qRes.json();
+
+        state.overview = ov;
+        state.sites = ov.sites || [];
+        state.devices = ov.devices || [];
+        state.quarantine = qData.items || [];
+
+        // Populate site selector once / keep selection synced
+        const sel = document.getElementById("site-selector");
+        const prev = state.selectedSite;
+        sel.innerHTML = `<option value="all">All Sites (${state.sites.length})</option>` +
+          state.sites.map(s => `<option value="${escapeHtml(s.tenant_id)}">${escapeHtml(s.name)}</option>`).join("");
+        sel.value = [...sel.options].some(o => o.value === prev) ? prev : "all";
+
+        // Update KPIs
+        document.getElementById("kpi-devices").textContent = ov.kpis.device_count;
+        document.getElementById("kpi-sites-foot").textContent = `Across ${ov.kpis.site_count} operational sites`;
+        document.getElementById("kpi-voltage").textContent = ov.kpis.avg_voltage_v ? `${ov.kpis.avg_voltage_v} V` : "—";
+        document.getElementById("kpi-power").textContent = ov.kpis.total_power_kw ? `${ov.kpis.total_power_kw} kW` : "—";
+        document.getElementById("kpi-lag").textContent = ov.kpis.lag;
+        document.getElementById("kpi-quarantine").textContent = ov.kpis.quarantine_count;
+        document.getElementById("nav-q-badge").textContent = ov.kpis.quarantine_count;
+
+        updateLagUI(ov.lag);
+        renderSitesGrid();
+        renderOverviewQuarantine(ov.recent_quarantine || []);
+        renderAssetsTable();
+        populateTelemetryDevicePicker();
+        renderQuarantineTable();
+        renderAccessView();
+
+        // Render Overview trend charts (gracefully skipped if device not in filtered site)
+        await Promise.all([
+          loadOverviewChart("PWR-1", "voltage", "chart-overview-voltage", "#2ea845", "V"),
+          loadOverviewChart("TEMP-001", "temperature", "chart-overview-temp", "#2563eb", "C")
+        ]);
+
+        if (state.selectedDeviceId && state.devices.some(d => d.device_id === state.selectedDeviceId)) {
+          await refreshTelemetry();
+        }
+      } catch (err) {
+        if (err.message !== "Unauthorized") {
+          showError("Failed to refresh platform data: " + err.message);
+        }
+      }
+    }
+
+    async function loadOverviewChart(deviceId, metric, containerId, color, unit) {
+      const box = document.getElementById(containerId);
+      try {
+        const res = await apiFetch(`/api/devices/${encodeURIComponent(deviceId)}/telemetry/history?metric=${encodeURIComponent(metric)}&limit=24`);
+        if (!res.ok) {
+          box.innerHTML = `<div class="chart-empty">${escapeHtml(deviceId)} not found in current site filter.</div>`;
+          return;
+        }
+        const data = await res.json();
+        renderLineChart(containerId, data.readings || [], color, unit);
+      } catch (_e) {
+        box.innerHTML = `<div class="chart-empty">Unable to load chart.</div>`;
+      }
+    }
+
+    function renderSitesGrid() {
+      const grid = document.getElementById("sites-grid");
+      grid.innerHTML = state.sites.map(s => `
+        <div class="site-card">
+          <div class="site-card-top">
+            <div>
+              <div class="site-name">${escapeHtml(s.name)}</div>
+              <div class="site-loc">${escapeHtml(s.location || s.tenant_id)} • <code>${escapeHtml(s.tenant_id)}</code></div>
+            </div>
+            <span class="badge badge-ok"><span class="dot"></span> ONLINE</span>
+          </div>
+          <div class="muted" style="font-size:12.5px;">${escapeHtml(s.description || "")}</div>
+          <div class="site-stats">
+            <span><strong>${s.device_count}</strong> assets</span>
+            <span><strong>${s.quarantine_count}</strong> quarantined</span>
+            <button class="btn btn-secondary btn-sm" style="margin-left:auto;" onclick="filterToSite('${escapeHtml(s.tenant_id)}')">Focus Site</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function filterToSite(tenantId) {
+      state.selectedSite = tenantId;
+      document.getElementById("site-selector").value = tenantId;
+      refreshAll();
+      switchView("assets");
+    }
+
+    function renderOverviewQuarantine(items) {
+      const tbody = document.getElementById("overview-q-tbody");
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="5" class="muted">No quarantined events.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items.map(item => `
+        <tr>
+          <td>${item.quarantine_id}</td>
+          <td>${escapeHtml(item.device_id || "—")}</td>
+          <td><span class="badge badge-err">${escapeHtml(item.reason)}</span></td>
+          <td>${escapeHtml(item.detail)}</td>
+          <td><code>${escapeHtml(item.correlation_id)}</code></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAssetsTable() {
+      const q = (document.getElementById("asset-search").value || "").trim().toLowerCase();
+      const filtered = state.devices.filter(d => {
+        if (!q) return true;
+        return [d.device_id, d.name, d.zone, d.profile, d.tenant_id].some(v => String(v || "").toLowerCase().includes(q));
+      });
+      document.getElementById("device-count").textContent = `${filtered.length} device${filtered.length === 1 ? "" : "s"}`;
+      const tbody = document.getElementById("devices-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="muted">No matching assets found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(d => {
+        const latestVals = Object.values(d.latest || {});
+        const fmtVal = (v) => Number(v).toFixed(2).replace(/\.?0+$/, "");
+        const summary = latestVals.length
+          ? latestVals.map(r => `<strong>${fmtVal(r.value)}</strong> ${escapeHtml(r.unit)}`).join(" • ")
+          : `<span class="muted">No data</span>`;
+        return `
+          <tr data-testid="device-row-${escapeHtml(d.device_id)}">
+            <td><strong>${escapeHtml(d.device_id)}</strong></td>
+            <td><div>${escapeHtml(d.name || d.device_id)}</div><div class="muted" style="font-size:11.5px;">${escapeHtml(d.zone || "")}</div></td>
+            <td><span class="badge badge-info">${escapeHtml(siteNameFor(d.tenant_id))}</span></td>
+            <td>${escapeHtml(d.profile)}</td>
+            <td><code>${escapeHtml(d.default_unit)}</code></td>
+            <td>${d.bidirectional_allowed ? '<span class="badge badge-ok">Bidirectional</span>' : '<span class="muted">Unidirectional</span>'}</td>
+            <td>${summary}</td>
+            <td>
+              <div class="toolbar">
+                <button class="btn btn-primary btn-sm" data-testid="select-device-${escapeHtml(d.device_id)}" onclick="openAssetTelemetry('${escapeHtml(d.device_id)}')">Telemetry</button>
+                <button class="btn btn-secondary btn-sm" onclick="showAttributes('${escapeHtml(d.device_id)}')">Attrs</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function populateTelemetryDevicePicker() {
+      const sel = document.getElementById("telemetry-device-select");
+      if (!state.devices.length) {
+        sel.innerHTML = `<option value="">No assets</option>`;
+        return;
+      }
+      if (!state.selectedDeviceId || !state.devices.some(d => d.device_id === state.selectedDeviceId)) {
+        state.selectedDeviceId = state.devices[0].device_id;
+      }
+      sel.innerHTML = state.devices.map(d =>
+        `<option value="${escapeHtml(d.device_id)}">${escapeHtml(d.device_id)} — ${escapeHtml(d.name || d.profile)}</option>`
+      ).join("");
+      sel.value = state.selectedDeviceId;
+      document.getElementById("selected-device-id").textContent = state.selectedDeviceId;
+    }
+
+    async function openAssetTelemetry(deviceId) {
+      state.selectedDeviceId = deviceId;
+      state.selectedMetric = null;
+      switchView("telemetry");
+      document.getElementById("telemetry-device-select").value = deviceId;
+      document.getElementById("selected-device-id").textContent = deviceId;
+      await refreshTelemetry();
+    }
+
+    async function selectDevice(deviceId) {
+      state.selectedDeviceId = deviceId;
+      state.selectedMetric = null;
+      document.getElementById("selected-device-id").textContent = deviceId || "None";
+      await refreshTelemetry();
+    }
+
+    async function refreshTelemetry() {
+      const deviceId = state.selectedDeviceId;
+      if (!deviceId) return;
+      const [latestRes, histRes] = await Promise.all([
+        apiFetch(`/api/devices/${encodeURIComponent(deviceId)}/telemetry/latest`),
+        apiFetch(`/api/devices/${encodeURIComponent(deviceId)}/telemetry/history?limit=40`)
+      ]);
+      if (!latestRes.ok || !histRes.ok) {
+        showError(`Unable to load telemetry for ${deviceId}`);
+        return;
+      }
+      const latestData = await latestRes.json();
+      const histData = await histRes.json();
+      const latestMap = latestData.latest || {};
+      const metrics = Object.keys(latestMap);
+      const readings = histData.readings || [];
+
+      if (!state.selectedMetric || !metrics.includes(state.selectedMetric)) {
+        state.selectedMetric = metrics[0] || null;
+      }
+
+      // Metric tabs
+      document.getElementById("metric-tabs").innerHTML = metrics.map(m =>
+        `<button class="pill-tab ${m === state.selectedMetric ? "active" : ""}" onclick="selectMetricTab('${escapeHtml(m)}')">${escapeHtml(m)}</button>`
+      ).join("");
+
+      // Metric cards
+      document.getElementById("latest-metric-cards").innerHTML = metrics.length
+        ? metrics.map(m => {
+            const r = latestMap[m];
+            return `
+              <div class="metric-tile">
+                <div class="metric-tile-label">${escapeHtml(r.metric)}</div>
+                <div class="metric-tile-val">${r.value} <span style="font-size:14px; color:var(--muted);">${escapeHtml(r.unit)}</span></div>
+                <div class="metric-tile-time">${escapeHtml(r.event_time)}</div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="muted">No telemetry received yet for this asset.</div>`;
+
+      // Sync semantic table
+      document.getElementById("latest-tbody").innerHTML = metrics.length
+        ? metrics.map(m => {
+            const r = latestMap[m];
+            return `
+              <tr data-testid="latest-row-${escapeHtml(r.metric)}">
+                <td>${escapeHtml(r.metric)}</td>
+                <td data-testid="latest-value-${escapeHtml(r.metric)}">${r.value}</td>
+                <td data-testid="latest-unit-${escapeHtml(r.metric)}">${escapeHtml(r.unit)}</td>
+                <td>${escapeHtml(r.event_time)}</td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="4" class="muted">No latest values yet.</td></tr>`;
+
+      // Trend chart for selected metric
+      const trendPoints = state.selectedMetric ? readings.filter(r => r.metric === state.selectedMetric) : [];
+      const trendUnit = state.selectedMetric && latestMap[state.selectedMetric] ? latestMap[state.selectedMetric].unit : "";
+      renderLineChart("chart-asset-trend", trendPoints, "#2ea845", trendUnit);
+
+      // History table
+      document.getElementById("history-count-label").textContent = `${readings.length} rows`;
+      document.getElementById("history-tbody").innerHTML = readings.length
+        ? readings.map(r => `
+            <tr>
+              <td>${escapeHtml(r.metric)}</td>
+              <td><strong>${r.value}</strong> ${escapeHtml(r.unit)}</td>
+              <td>${escapeHtml(r.event_time)}</td>
+              <td><code>${escapeHtml(r.correlation_id)}</code></td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="4" class="muted">No history yet.</td></tr>`;
+    }
+
+    function selectMetricTab(metric) {
+      state.selectedMetric = metric;
+      refreshTelemetry();
+    }
+
+    function presetSim(metric, unit, value) {
+      document.getElementById("sim-metric").value = metric;
+      document.getElementById("sim-unit").value = unit;
+      document.getElementById("sim-value").value = value;
+    }
+
+    async function sendSimulatedReading() {
+      const dev = state.devices.find(d => d.device_id === state.selectedDeviceId);
+      if (!dev) return showError("Select an asset first.");
+      const metric = document.getElementById("sim-metric").value;
+      const unit = document.getElementById("sim-unit").value;
+      const rawVal = document.getElementById("sim-value").value.trim();
+      const parsedVal = Number(rawVal);
+      const cid = document.getElementById("sim-cid").value.trim() || `sim-${Date.now()}`;
+
+      const payload = {
+        metric,
+        value: Number.isNaN(parsedVal) ? rawVal : parsedVal,
+        unit,
+        event_time: new Date().toISOString().replace(/\.\d+Z$/, "Z"),
+        event_id: `sim-evt-${Date.now()}`,
+        correlation_id: cid
+      };
+      const res = await fetch(`/api/v1/${encodeURIComponent(dev.access_token)}/telemetry`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const body = await res.json();
+      document.getElementById("sim-result").textContent = JSON.stringify(body, null, 2);
+      showToast(`Sent to ${dev.device_id} (HTTP ${res.status})`);
+      await refreshAll();
+    }
+
+    function updateLagUI(lag) {
+      if (!lag) return;
+      document.getElementById("lag-value").textContent = lag.lag;
+      document.getElementById("latest-offset").textContent = lag.latest_offset;
+      document.getElementById("committed-offset").textContent = lag.committed_offset;
+      document.getElementById("draining-value").textContent = lag.draining ? "Yes" : "No";
+      const badge = document.getElementById("consumer-status-badge");
+      const topBadge = document.getElementById("header-stream-badge");
+      if (lag.paused) {
+        badge.textContent = "PAUSED";
+        badge.className = "badge badge-paused";
+        topBadge.innerHTML = `<span class="dot"></span> STREAM PAUSED (${lag.lag})`;
+        topBadge.className = "badge badge-paused";
+      } else {
+        badge.textContent = "RUNNING";
+        badge.className = "badge badge-ok";
+        topBadge.innerHTML = `<span class="dot"></span> STREAM RUNNING`;
+        topBadge.className = "badge badge-ok";
+      }
+    }
+
+    async function pauseConsumer() {
+      await apiFetch("/admin/consumer/pause", { method: "POST" });
+      showToast("Consumer paused — incoming readings will queue as lag.");
+      await refreshAdmin();
+    }
+
+    async function resumeConsumer() {
+      await apiFetch("/admin/consumer/resume", { method: "POST" });
+      showToast("Consumer resumed — queued offsets drained.");
+      await refreshAll();
+    }
+
+    async function refreshAdmin() {
+      const qs = state.selectedSite !== "all" ? `&tenant_id=${encodeURIComponent(state.selectedSite)}` : "";
+      const [lagRes, qRes] = await Promise.all([
+        apiFetch("/admin/lag"),
+        apiFetch(`/api/quarantine?limit=100${qs}`)
+      ]);
+      const lag = await lagRes.json();
+      const qData = await qRes.json();
+      state.quarantine = qData.items || [];
+      updateLagUI(lag);
+      document.getElementById("kpi-lag").textContent = lag.lag;
+      document.getElementById("kpi-quarantine").textContent = state.quarantine.length;
+      document.getElementById("nav-q-badge").textContent = state.quarantine.length;
+      renderQuarantineTable();
+    }
+
+    function renderQuarantineTable() {
+      const reason = document.getElementById("q-reason-filter").value;
+      const q = (document.getElementById("q-search").value || "").trim().toLowerCase();
+      const filtered = state.quarantine.filter(item => {
+        if (reason !== "all" && item.reason !== reason) return false;
+        if (q && ![item.device_id, item.correlation_id, item.detail, item.reason].some(v => String(v || "").toLowerCase().includes(q))) {
+          return false;
+        }
+        return true;
+      });
+      document.getElementById("q-count-label").textContent = `${filtered.length} event${filtered.length === 1 ? "" : "s"}`;
+      const tbody = document.getElementById("quarantine-tbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="7" class="muted">No quarantined events match your filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(item => `
+        <tr data-testid="quarantine-row-${item.quarantine_id}">
+          <td>${item.quarantine_id}</td>
+          <td>${escapeHtml(item.device_id || "—")}</td>
+          <td>${escapeHtml(item.tenant_id ? siteNameFor(item.tenant_id) : "Unassigned")}</td>
+          <td><span class="badge badge-err">${escapeHtml(item.reason)}</span></td>
+          <td>${escapeHtml(item.detail)}</td>
+          <td><code>${escapeHtml(item.correlation_id)}</code></td>
+          <td class="muted" style="font-size:12px;">${escapeHtml(item.quarantined_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderAccessView() {
+      if (state.user) {
+        document.getElementById("acct-name").textContent = state.user.display_name || state.user.username;
+        document.getElementById("acct-username").textContent = state.user.username || "—";
+        document.getElementById("acct-role").textContent = state.user.role || "—";
+        document.getElementById("acct-email").textContent = state.user.email || "—";
+        document.getElementById("acct-expires").textContent = state.user.expires_at || "—";
+      }
+      const tbody = document.getElementById("tokens-tbody");
+      tbody.innerHTML = state.devices.map(d => {
+        const revealed = !!state.revealedTokens[d.device_id];
+        const shown = revealed ? d.access_token : "••••••••••••••••";
+        return `
+          <tr>
+            <td><strong>${escapeHtml(d.device_id)}</strong></td>
+            <td>${escapeHtml(siteNameFor(d.tenant_id))}</td>
+            <td>${escapeHtml(d.profile)}</td>
+            <td><code>${escapeHtml(shown)}</code></td>
+            <td>
+              <div class="toolbar">
+                <button class="btn btn-secondary btn-sm" onclick="toggleToken('${escapeHtml(d.device_id)}')">${revealed ? "Hide" : "Reveal"}</button>
+                <button class="btn btn-secondary btn-sm" onclick="copyToken('${escapeHtml(d.access_token)}')">Copy</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function toggleToken(deviceId) {
+      state.revealedTokens[deviceId] = !state.revealedTokens[deviceId];
+      renderAccessView();
+    }
+
+    async function copyToken(token) {
+      try {
+        await navigator.clipboard.writeText(token);
+        showToast("Device token copied to clipboard.");
+      } catch (_e) {
+        showToast("Copy failed — click Reveal to copy manually.");
+      }
+    }
+
+    async function showAttributes(deviceId) {
+      const res = await apiFetch(`/api/devices/${encodeURIComponent(deviceId)}/attributes`);
+      const data = await res.json();
+      document.getElementById("attrs-modal-title").textContent = `Attributes — ${deviceId}`;
+      const renderBlock = (title, obj) => {
+        const entries = Object.entries(obj || {});
+        if (!entries.length) return `<p class="muted">No ${title} attributes.</p>`;
+        return `<table style="margin-bottom:14px;"><thead><tr><th colspan="2">${title} Attributes</th></tr></thead><tbody>` +
+          entries.map(([k, v]) => `<tr><td><strong>${escapeHtml(k)}</strong></td><td><code>${escapeHtml(JSON.stringify(v))}</code></td></tr>`).join("") +
+          `</tbody></table>`;
+      };
+      document.getElementById("attrs-modal-body").innerHTML =
+        renderBlock("Shared", data.shared) + renderBlock("Client", data.client);
+      document.getElementById("attrs-modal").classList.add("open");
+    }
+
+    function openAddDeviceModal() {
+      document.getElementById("add-device-modal").classList.add("open");
+    }
+
+    function closeAddDeviceModal() {
+      document.getElementById("add-device-modal").classList.remove("open");
+    }
+
+    async function submitNewDevice() {
+      const body = {
+        device_id: document.getElementById("new-dev-id").value.trim(),
+        name: document.getElementById("new-dev-name").value.trim(),
+        tenant_id: document.getElementById("new-dev-tenant").value,
+        profile: document.getElementById("new-dev-profile").value,
+        default_unit: document.getElementById("new-dev-unit").value,
+        access_token: document.getElementById("new-dev-token").value.trim(),
+        zone: document.getElementById("new-dev-zone").value.trim() || "Unassigned",
+        bidirectional_allowed: document.getElementById("new-dev-bi").checked
+      };
+      if (!body.device_id || !body.access_token) {
+        return showToast("Device ID and Access Token are required.");
+      }
+      const res = await apiFetch("/api/devices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body)
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        return showToast(err.detail || "Failed to register asset.");
+      }
+      closeAddDeviceModal();
+      showToast(`Registered ${body.device_id}!`);
+      await refreshAll();
+    }
+
+    async function logoutUser() {
+      await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+      window.location.href = "/login";
+    }
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      await loadUser();
+      await refreshAll();
+    });
+  </script>
+</body>
+</html>
