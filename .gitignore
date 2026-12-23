@@ -24,6 +24,8 @@ test-results/
 playwright-report/
 .coverage
 htmlcov/
+debug.log
+*.log
 
 # OS / IDE files
 .DS_Store
