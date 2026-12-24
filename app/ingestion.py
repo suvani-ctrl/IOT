@@ -16,6 +16,7 @@ Lag / recovery simulation (E2E-08):
   - While paused  (`paused=True`):  items wait in the queue; `GET /admin/lag`
     reports growing `lag = latest_offset - committed_offset`.
   - On `resume()`: queued items drain in FIFO offset order until `lag == 0`.
+  
 """
 
 from __future__ import annotations

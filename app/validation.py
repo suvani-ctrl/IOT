@@ -14,12 +14,13 @@ import uuid
 from datetime import datetime, timezone
 from typing import Any
 
-# Metric names treated as voltage or temperature for domain range checks.
+
 _VOLTAGE_METRICS = {"voltage", "voltage_v", "bus_voltage", "line_voltage", "v"}
 _TEMP_METRICS = {"temperature", "temperature_c", "temp", "ambient_temp"}
 
 
 class ValidationError(Exception):
+  
     """Raised when a telemetry payload fails structural or domain validation."""
 
     def __init__(self, reason: str, detail: str) -> None:
@@ -110,6 +111,7 @@ def validate_numeric_value(value: Any) -> float:
 def validate_event_time(raw_event_time: Any) -> str:
     """Parse an ISO-8601 timestamp and return a canonical UTC string ending in 'Z'."""
     if not isinstance(raw_event_time, str) or not raw_event_time.strip():
+        # 2026-12-23T20:10:00+05:45
         raise ValidationError(
             reason="INVALID_TIMESTAMP",
             detail="Field 'event_time' must be an ISO-8601 timestamp string.",
@@ -142,7 +144,7 @@ def check_domain_rules(
     metric_key = metric.strip().lower()
 
     # Negative voltage check (E2E-07):
-    # Only bidirectional meters (e.g., solar inverters) may report negative voltage.
+    # Microsoft.QuickAction.LiveCaptionsOnly bidirectional meters (e.g., solar inverters) may report negative voltage.
     is_voltage = metric_key in _VOLTAGE_METRICS or normalized_unit == "V"
     if is_voltage and normalized_value < 0 and not device.get("bidirectional_allowed", False):
         raise ValidationError(

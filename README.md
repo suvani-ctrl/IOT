@@ -26,6 +26,39 @@ uvicorn app.main:app --reload
 # Open http://127.0.0.1:8000/docs for interactive Swagger UI
 ```
 
+### Check live endpoints with requests
+
+Run a one-off health check:
+
+```bash
+python scripts/check_endpoints.py --base-url http://127.0.0.1:8000
+```
+
+Check a protected endpoint or send a JSON body:
+
+```bash
+python scripts/check_endpoints.py --base-url http://127.0.0.1:8000 \
+  --endpoint /api/devices \
+  --header "X-Authorization=tb-key-tenant-a-local" \
+  --expected-status 200
+```
+
+The checker also accepts an optional JSON array or `{"endpoints": [...]}` config.
+Example:
+
+```json
+{
+  "endpoints": [
+    {"name": "health", "path": "/health", "expected_statuses": [200]},
+    {"name": "devices", "path": "/api/devices", "headers": {"X-Authorization": "tb-key-tenant-a-local"}}
+  ]
+}
+```
+
+```bash
+python scripts/check_endpoints.py --base-url http://127.0.0.1:8000 --config endpoint-checks.json
+```
+
 ### Option 2: Full Dual-Database Mode (Docker Compose)
 
 ```bash
