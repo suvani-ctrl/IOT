@@ -1,5 +1,5 @@
 """Storage adapters package.
-
+a
 Swap between fast in-memory fakes (STORAGE_MODE=memory) and real
 MongoDB + TimescaleDB backends (STORAGE_MODE=real) without changing
 any ingestion or API route logic.

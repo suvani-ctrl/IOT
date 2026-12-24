@@ -1,5 +1,5 @@
 """TimescaleDB / PostgreSQL adapter for normalized telemetry and quarantine.
-
+a
 Tables created automatically on startup (idempotent DDL):
   - telemetry_readings: hypertable (when Timescale extension is present) storing history
   - telemetry_latest:   one row per (tenant_id, device_id, metric) guarded by event_time

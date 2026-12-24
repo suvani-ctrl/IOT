@@ -1,5 +1,5 @@
 """Minimal, swappable storage interfaces for the dual-database platform.
-
+a
 Why two separate interfaces?
 - MetadataStore  -> MongoDB (slow-changing documents: tenants, API keys, devices, attributes)
 - TelemetryStore -> TimescaleDB/Postgres (high-volume time-series readings + quarantine log)

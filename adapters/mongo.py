@@ -1,5 +1,5 @@
 """MongoDB adapter for metadata (tenants, API keys/JWTs, devices, attributes).
-
+a
 Collections used:
   - tenants:    {tenant_id, name, ...}
   - api_keys:   {token, tenant_id, kind ('api_key'|'jwt'), active}
