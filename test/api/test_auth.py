@@ -7,7 +7,7 @@ from app.main import create_app
 from framework.data.factories import build_telemetry
 
 
-
+pytestmark = pytest.mark.api
 
 
 @pytest.fixture
